@@ -1,4 +1,4 @@
-# Sentinel-1 radar time series for land-cover change and flood mapping, Weija-Gbawe Municipal District, Ghana
+# Sentinel-1 radar time series for land-cover change and flood mapping in Weija-Gbawe, Ghana
 
 Code, data and derived results supporting the manuscript:
 
