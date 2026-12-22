@@ -53,4 +53,14 @@ keywords:
   - Ghana
 license: CC-BY-4.0
 version: v1.0.0
-date-released: '2026-12-16'
+date-released: '2026-12-22'
+doi: 10.5281/zenodo.25544687
+url: 'https://doi.org/10.5281/zenodo.25544687'
+repository-code: 'https://github.com/osafo262-coder/weija-gbawe-sentinel1'
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25544687
+    description: Version v1.0.0 of this archive, the files behind the published results
+  - type: doi
+    value: 10.5281/zenodo.25544686
+    description: Concept DOI, always resolves to the latest version
