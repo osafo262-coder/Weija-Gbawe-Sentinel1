@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+title: >-
+  Sentinel-1 radar time series for land-cover change and flood mapping,
+  Weija-Gbawe Municipal District, Ghana
+message: >-
+  If you use this dataset or code, please cite both the software/data record
+  and the associated manuscript.
+type: dataset
+authors:
+  - family-names: Osafo-Adjei
+    given-names: Michael
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+    email: osafo262@gmail.com
+  - family-names: Obeng
+    given-names: Kwame
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+  - family-names: Mahmud
+    given-names: Kashif
+    affiliation: >-
+      Kimbell School of Geosciences, Midwestern State University,
+      Wichita Falls, TX, USA
+  - family-names: Totimeh
+    given-names: Jefferson-Aaron Ayerbi
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+  - family-names: Akomba
+    given-names: Selina
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+  - family-names: Akrofi
+    given-names: Yaw Offei
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+  - family-names: Nkuah
+    given-names: Mercy
+    affiliation: >-
+      Department of Geomatic Engineering, Kwame Nkrumah University of Science
+      and Technology (KNUST), Kumasi, Ghana
+keywords:
+  - synthetic aperture radar
+  - Sentinel-1
+  - land-cover change
+  - flood inundation
+  - urban expansion
+  - Google Earth Engine
+  - Ghana
+license: CC-BY-4.0
+version: v1.0.0
+date-released: '2026-12-16'

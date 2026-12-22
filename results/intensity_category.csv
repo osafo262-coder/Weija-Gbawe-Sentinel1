@@ -1,0 +1,5 @@
+class,gain_ha,loss_ha,net_ha,gain_intensity_pct_yr,loss_intensity_pct_yr,gain_vs_uniform,loss_vs_uniform
+Water/Wetland,118.5,209.5,-91.0,0.796,1.334,dormant,dormant
+Built-up,1011.8,210.0,801.8,4.401,1.331,ACTIVE,dormant
+Vegetation,362.1,554.4,-192.3,3.059,4.086,dormant,ACTIVE
+Bare Soil,256.4,775.0,-518.5,6.703,9.125,ACTIVE,ACTIVE

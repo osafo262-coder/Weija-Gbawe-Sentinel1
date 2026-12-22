@@ -1,0 +1,584 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Point Labeller — Weija-Gbawe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ground:#e9ebe6;      /* drafting paper */
+  --panel:#f7f8f5;
+  --ink:#1c2321;
+  --ink-2:#4a5450;
+  --ink-3:#7c8783;
+  --rule:#c8cec7;
+  --rule-2:#dde1da;
+  --slate:#38504e;
+
+  --c1:#1f77b4;  /* Water/Wetland */
+  --c2:#e41a1c;  /* Built-up */
+  --c3:#f5c518;  /* Cropland */
+  --c4:#2ca02c;  /* Vegetation */
+  --c5:#c9a227;  /* Bare Soil (darkened from d2b48c for contrast) */
+  --c5b:#d2b48c;
+
+  --warn:#a2432c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.cond{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+
+/* ── masthead ─────────────────────────────────────────── */
+header{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:4px;
+}
+h1{
+  font-family:"IBM Plex Sans Condensed",sans-serif;
+  font-weight:700;font-size:23px;letter-spacing:-0.01em;margin:0;
+}
+.sub{font-size:12.5px;color:var(--ink-2);letter-spacing:.02em}
+.spacer{flex:1}
+.sheetno{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;
+  color:var(--ink-3);letter-spacing:.09em;text-transform:uppercase;
+}
+
+/* ── loader ───────────────────────────────────────────── */
+.loader{
+  background:var(--panel);border:1px solid var(--rule);
+  padding:26px;margin-top:26px;
+}
+.loader h2{font-family:"IBM Plex Sans Condensed";font-size:17px;margin:0 0 6px}
+.loader p{color:var(--ink-2);margin:0 0 16px;max-width:64ch;font-size:14px}
+.filerow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=file]{font:inherit;font-size:13px}
+textarea{
+  width:100%;min-height:110px;margin-top:14px;padding:10px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;
+  border:1px solid var(--rule);background:#fff;color:var(--ink);resize:vertical;
+}
+.hint{font-size:12.5px;color:var(--ink-3);margin-top:9px}
+
+/* ── main grid ────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 268px;gap:22px;margin-top:20px;align-items:start}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+
+/* ── point card ───────────────────────────────────────── */
+.card{
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-top:3px solid var(--ink);
+  padding:20px 22px 22px;
+  position:relative;
+}
+.card.flash{animation:adv .16s ease-out}
+@keyframes adv{from{transform:translateY(4px);opacity:.55}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none}}
+
+.cardtop{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+.pid{font-family:"IBM Plex Mono";font-size:24px;font-weight:600;letter-spacing:-0.02em}
+.epoch{
+  font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.08em;
+  background:var(--slate);color:#fff;padding:3px 8px;
+}
+.posn{font-family:"IBM Plex Mono";font-size:12px;color:var(--ink-3);margin-left:auto}
+
+.coords{
+  margin:16px 0 4px;padding:13px 15px;background:#fff;border:1px solid var(--rule-2);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.coordval{font-family:"IBM Plex Mono";font-size:19px;font-weight:500;letter-spacing:-0.01em}
+.coordlbl{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:1px}
+
+button{font:inherit;cursor:pointer}
+.btn{
+  border:1px solid var(--rule);background:#fff;color:var(--ink);
+  padding:7px 13px;font-size:13px;font-weight:500;
+}
+.btn:hover{background:var(--ground);border-color:var(--ink-3)}
+.btn:focus-visible,.chip:focus-visible,.cbtn:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.btn.small{padding:5px 10px;font-size:12px}
+a.btn{text-decoration:none;display:inline-block}
+
+/* blind seal */
+.seal{
+  margin-top:14px;padding:10px 14px;border:1px dashed var(--rule);
+  display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-3);
+}
+.seal.open{border-style:solid;border-color:var(--warn);color:var(--warn);background:#fbf2ef}
+.sealclass{font-weight:600;font-family:"IBM Plex Mono"}
+
+/* class chips */
+.section-lbl{
+  font-family:"IBM Plex Sans Condensed";font-size:11px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+  margin:22px 0 9px;display:flex;align-items:center;gap:9px;
+}
+.section-lbl::after{content:"";flex:1;height:1px;background:var(--rule-2)}
+
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:640px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{
+  border:1px solid var(--rule);background:#fff;padding:11px 8px 10px;
+  text-align:left;position:relative;transition:border-color .1s,background .1s;
+}
+.chip:hover{border-color:var(--ink-3)}
+.chip .k{
+  font-family:"IBM Plex Mono";font-size:11px;font-weight:600;color:var(--ink-3);
+  display:block;margin-bottom:5px;
+}
+.chip .nm{font-family:"IBM Plex Sans Condensed";font-weight:600;font-size:13.5px;line-height:1.2;display:block}
+.chip .swatch{position:absolute;top:0;left:0;width:100%;height:4px}
+.chip.on{background:var(--ink);border-color:var(--ink)}
+.chip.on .nm,.chip.on .k{color:#fff}
+
+.hintline{font-size:12px;color:var(--ink-3);margin-top:8px}
+
+/* confidence + skip */
+.confrow{display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{border:1px solid var(--rule);background:#fff;padding:8px 15px;font-size:13px}
+.cbtn:hover{border-color:var(--ink-3)}
+.cbtn.on{background:var(--slate);border-color:var(--slate);color:#fff}
+.cbtn.skip.on{background:var(--warn);border-color:var(--warn)}
+
+textarea.notes{min-height:52px;margin-top:0;font-family:"IBM Plex Sans";font-size:13px}
+
+.nav{display:flex;gap:9px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--rule-2);flex-wrap:wrap}
+
+/* ── tally margin (signature) ─────────────────────────── */
+.margin{position:sticky;top:20px}
+.tally{background:var(--panel);border:1px solid var(--rule);padding:16px 16px 18px}
+.tally h3{
+  font-family:"IBM Plex Sans Condensed";font-size:11px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);margin:0 0 13px;
+}
+.trow{margin-bottom:13px}
+.tlab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.tname{font-family:"IBM Plex Sans Condensed";font-weight:600;font-size:12.5px}
+.tnum{font-family:"IBM Plex Mono";font-size:12px;color:var(--ink-3)}
+.gate{display:flex;flex-wrap:wrap;gap:5px;min-height:15px}
+.grp{display:flex;align-items:flex-end;height:15px;position:relative;width:19px}
+.grp i{display:block;width:2px;height:14px;margin-right:2px;background:currentColor;opacity:.85}
+.grp.full::after{
+  content:"";position:absolute;left:-2px;top:1px;width:21px;height:2px;
+  background:currentColor;transform:rotate(-22deg);transform-origin:left center;
+}
+
+.meter{margin-top:4px;padding-top:14px;border-top:1px solid var(--rule-2)}
+.bigpct{font-family:"IBM Plex Mono";font-size:30px;font-weight:600;letter-spacing:-0.03em;line-height:1}
+.meterlbl{font-size:12px;color:var(--ink-2);margin-top:3px}
+.bar{height:5px;background:var(--rule-2);margin-top:11px;position:relative}
+.bar span{position:absolute;left:0;top:0;bottom:0;background:var(--slate)}
+
+.exports{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+.saved{font-size:11.5px;color:var(--ink-3);font-family:"IBM Plex Mono";min-height:16px;margin-top:6px}
+
+/* keys legend */
+.legend{
+  margin-top:22px;border-top:1px solid var(--rule);padding-top:13px;
+  display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);
+}
+.legend b{font-family:"IBM Plex Mono";font-weight:600;color:var(--ink-2);font-size:11.5px}
+
+.done{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--slate);padding:26px}
+.done h2{font-family:"IBM Plex Sans Condensed";margin:0 0 8px;font-size:19px}
+.err{color:var(--warn);font-size:13px;margin-top:10px}
+.hidden{display:none}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Reference Point Labeller</h1>
+    <span class="sub">Weija-Gbawe · photo-interpretation sheet</span>
+    <span class="spacer"></span>
+    <span class="sheetno" id="sheetno">no sheet loaded</span>
+  </header>
+
+  <!-- ── LOADER ─────────────────────────────────────── -->
+  <div class="loader" id="loader">
+    <h2>Load a reference sample sheet</h2>
+    <p>Open one of the <span class="mono">reference_sample_TRAIN_*.csv</span> or
+       <span class="mono">reference_sample_VALID_*.csv</span> files that NB02b wrote to
+       <span class="mono">data/validation/</span>. Your work saves as you go and the
+       finished sheet exports back to CSV.</p>
+    <div class="filerow">
+      <input type="file" id="file" accept=".csv,text/csv">
+      <button class="btn" id="resumeBtn" style="display:none">Resume saved sheet</button>
+    </div>
+    <textarea id="paste" placeholder="…or paste the CSV contents here"></textarea>
+    <div class="filerow" style="margin-top:10px">
+      <button class="btn" id="pasteBtn">Load pasted text</button>
+    </div>
+    <div class="err hidden" id="loadErr"></div>
+    <div class="hint">Needs the columns <span class="mono">point_id, lon, lat</span>. Everything else is optional.</div>
+  </div>
+
+  <!-- ── WORKSPACE ──────────────────────────────────── -->
+  <div class="grid hidden" id="work">
+    <div>
+      <div class="card" id="card">
+        <div class="cardtop">
+          <span class="pid" id="pid">—</span>
+          <span class="epoch" id="epoch">—</span>
+          <span class="posn" id="posn">—</span>
+        </div>
+
+        <div class="coords">
+          <div>
+            <span class="coordlbl">Latitude, Longitude</span>
+            <span class="coordval" id="coords">—</span>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn small" id="copyBtn">Copy</button>
+            <a class="btn small" id="geLink" target="_blank" rel="noopener">Earth (web)</a>
+          </div>
+        </div>
+
+        <div class="seal" id="seal">
+          <span id="sealTxt">Map prediction hidden — judge the imagery first</span>
+          <button class="btn small" id="revealBtn" style="margin-left:auto">Reveal</button>
+        </div>
+
+        <div class="section-lbl">What do you see? <span class="mono" style="letter-spacing:0">keys 1–5</span></div>
+        <div class="chips" id="chips"></div>
+        <div class="hintline">Judge a ~22 m box around the pin — roughly one building plot.</div>
+
+        <div class="section-lbl">How sure are you?</div>
+        <div class="confrow">
+          <button class="cbtn" data-conf="high">High <span class="mono" style="color:var(--ink-3);font-size:11px">H</span></button>
+          <button class="cbtn" data-conf="medium">Medium <span class="mono" style="color:var(--ink-3);font-size:11px">M</span></button>
+          <button class="cbtn" data-conf="low">Low <span class="mono" style="color:var(--ink-3);font-size:11px">L</span></button>
+          <button class="cbtn skip" id="skipBtn">Can't tell — leave blank <span class="mono" style="font-size:11px">0</span></button>
+        </div>
+
+        <div class="section-lbl">Notes <span class="mono" style="letter-spacing:0">key N</span></div>
+        <textarea class="notes" id="notes" placeholder="Only if you hesitated — record the rule you applied."></textarea>
+
+        <div class="nav">
+          <button class="btn" id="prevBtn">← Previous</button>
+          <button class="btn" id="nextBtn">Next →</button>
+          <button class="btn" id="jumpBtn">Next unlabelled ⏎</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><b>1–5</b> land cover</span>
+        <span><b>H M L</b> confidence</span>
+        <span><b>0</b> can't tell</span>
+        <span><b>N</b> notes</span>
+        <span><b>← →</b> move</span>
+        <span><b>⏎</b> next unlabelled</span>
+        <span><b>C</b> copy coords</span>
+      </div>
+    </div>
+
+    <!-- tally margin -->
+    <aside class="margin">
+      <div class="tally">
+        <h3>Tally</h3>
+        <div id="tallyRows"></div>
+        <div class="meter">
+          <div class="bigpct" id="pct">0%</div>
+          <div class="meterlbl" id="meterTxt">0 of 0 interpreted</div>
+          <div class="bar"><span id="barFill" style="width:0"></span></div>
+        </div>
+        <div class="exports">
+          <button class="btn" id="exportBtn">Export CSV</button>
+          <button class="btn small" id="clearBtn">Discard saved work</button>
+        </div>
+        <div class="saved" id="savedMsg"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const CLASSES = [
+  {id:1, name:"Water/Wetland", color:"var(--c1)",  cue:"open water · reservoir · marsh · reeds"},
+  {id:2, name:"Built-up",      color:"var(--c2)",  cue:"roofs · roads · compounds · paving"},
+  {id:3, name:"Cropland",      color:"var(--c3)",  cue:"field patterns · furrows · plots"},
+  {id:4, name:"Vegetation",    color:"var(--c4)",  cue:"tree canopy · dense shrub · closed grass"},
+  {id:5, name:"Bare Soil",     color:"var(--c5b)", cue:"exposed earth · sand · laterite · quarry"},
+];
+
+let rows = [], cols = [], idx = 0, sheetName = "", storageKey = "";
+
+/* ── CSV ─────────────────────────────────────────────── */
+function parseCSV(text){
+  const out=[]; let row=[], field="", q=false;
+  text = text.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){field+='"';i++;} else q=false; }
+      else field+=ch;
+    } else {
+      if(ch==='"') q=true;
+      else if(ch===","){ row.push(field); field=""; }
+      else if(ch==="\n"){ row.push(field); out.push(row); row=[]; field=""; }
+      else field+=ch;
+    }
+  }
+  if(field.length||row.length){ row.push(field); out.push(row); }
+  return out.filter(r=>r.some(c=>c.trim()!==""));
+}
+function toCSV(header, data){
+  const esc=v=>{ v=(v===undefined||v===null)?"":String(v);
+    return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  return [header.map(esc).join(",")]
+    .concat(data.map(r=>header.map(h=>esc(r[h])).join(",")))
+    .join("\n");
+}
+
+/* ── load ────────────────────────────────────────────── */
+function loadCSV(text, name){
+  const t = parseCSV(text);
+  const err = document.getElementById("loadErr");
+  err.classList.add("hidden");
+  if(t.length < 2){ err.textContent="That file has no data rows."; err.classList.remove("hidden"); return; }
+
+  cols = t[0].map(c=>c.trim());
+  const need = ["point_id","lon","lat"];
+  const missing = need.filter(c=>!cols.includes(c));
+  if(missing.length){
+    err.textContent = "Missing required column(s): " + missing.join(", ") +
+      ". Found: " + cols.join(", ");
+    err.classList.remove("hidden"); return;
+  }
+  for(const c of ["ref_class","confidence","notes","revealed"]) if(!cols.includes(c)) cols.push(c);
+
+  rows = t.slice(1).map(r=>{
+    const o={}; cols.forEach((c,i)=>o[c]= r[i]!==undefined ? r[i].trim() : "");
+    return o;
+  });
+
+  sheetName = name || "reference_sheet.csv";
+  storageKey = "refsheet:" + sheetName.replace(/[^A-Za-z0-9_.-]/g,"_");
+  document.getElementById("sheetno").textContent = sheetName + " · " + rows.length + " points";
+  document.getElementById("loader").classList.add("hidden");
+  document.getElementById("work").classList.remove("hidden");
+
+  idx = rows.findIndex(r=>!r.ref_class);
+  if(idx < 0) idx = 0;
+  buildChips(); render(); save();
+}
+
+/* ── storage ─────────────────────────────────────────── */
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    if(!storageKey) return;
+    try{
+      await window.storage.set(storageKey, JSON.stringify({sheetName, cols, rows, idx, ts:Date.now()}));
+      const d=new Date();
+      document.getElementById("savedMsg").textContent =
+        "Saved " + String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    }catch(e){
+      document.getElementById("savedMsg").textContent = "Not saved — export before closing";
+    }
+  }, 500);
+}
+async function findSaved(){
+  try{
+    const r = await window.storage.list("refsheet:");
+    if(r && r.keys && r.keys.length){
+      const btn=document.getElementById("resumeBtn");
+      btn.style.display="";
+      btn.textContent = "Resume " + r.keys.length + " saved sheet" + (r.keys.length>1?"s":"");
+      btn.onclick = async ()=>{
+        const k = r.keys[r.keys.length-1];
+        try{
+          const g = await window.storage.get(k);
+          const s = JSON.parse(g.value);
+          cols=s.cols; rows=s.rows; idx=s.idx||0; sheetName=s.sheetName; storageKey=k;
+          document.getElementById("sheetno").textContent = sheetName+" · "+rows.length+" points";
+          document.getElementById("loader").classList.add("hidden");
+          document.getElementById("work").classList.remove("hidden");
+          buildChips(); render();
+        }catch(e){ alert("Could not read that saved sheet."); }
+      };
+    }
+  }catch(e){ /* storage unavailable — file loading still works */ }
+}
+
+/* ── UI build ────────────────────────────────────────── */
+function buildChips(){
+  const el=document.getElementById("chips"); el.innerHTML="";
+  CLASSES.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.dataset.cls=c.id; b.title=c.cue;
+    b.innerHTML = '<span class="swatch" style="background:'+c.color+'"></span>' +
+                  '<span class="k">'+c.id+'</span><span class="nm">'+c.name+'</span>';
+    b.onclick=()=>setClass(c.id);
+    el.appendChild(b);
+  });
+  const t=document.getElementById("tallyRows"); t.innerHTML="";
+  CLASSES.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="trow";
+    d.innerHTML='<div class="tlab"><span class="tname">'+c.name+'</span>'+
+                '<span class="tnum" id="tn'+c.id+'">0</span></div>'+
+                '<div class="gate" id="tg'+c.id+'" style="color:'+c.color+'"></div>';
+    t.appendChild(d);
+  });
+}
+function gate(n){
+  let h="";
+  const full=Math.floor(n/5), rem=n%5;
+  for(let i=0;i<full;i++) h+='<span class="grp full"><i></i><i></i><i></i><i></i></span>';
+  if(rem){ h+='<span class="grp">'; for(let i=0;i<rem;i++) h+="<i></i>"; h+="</span>"; }
+  return h;
+}
+
+/* ── render ──────────────────────────────────────────── */
+function render(){
+  if(!rows.length) return;
+  if(idx<0) idx=0; if(idx>=rows.length) idx=rows.length-1;
+  const r=rows[idx];
+
+  const card=document.getElementById("card");
+  card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+
+  document.getElementById("pid").textContent = r.point_id || "—";
+  document.getElementById("epoch").textContent = r.epoch || "—";
+  document.getElementById("posn").textContent = (idx+1)+" / "+rows.length;
+
+  const lat=parseFloat(r.lat), lon=parseFloat(r.lon);
+  document.getElementById("coords").textContent = lat.toFixed(6)+", "+lon.toFixed(6);
+  document.getElementById("geLink").href =
+    "https://earth.google.com/web/@"+lat+","+lon+",0a,320d,35y,0h,0t,0r";
+
+  // blind seal
+  const seal=document.getElementById("seal"), st=document.getElementById("sealTxt");
+  const rb=document.getElementById("revealBtn");
+  if(r.revealed==="yes"){
+    seal.classList.add("open");
+    st.innerHTML='Map predicted <span class="sealclass">'+(r.map_class||"?")+" — "+
+                 (r.map_class_name||"?")+"</span> · revealed, flagged in the export";
+    rb.style.display="none";
+  } else {
+    seal.classList.remove("open");
+    st.textContent="Map prediction hidden — judge the imagery first";
+    rb.style.display="";
+  }
+
+  document.querySelectorAll(".chip").forEach(c=>
+    c.classList.toggle("on", String(r.ref_class)===c.dataset.cls));
+  document.querySelectorAll(".cbtn[data-conf]").forEach(c=>
+    c.classList.toggle("on", (r.confidence||"").toLowerCase()===c.dataset.conf));
+  document.getElementById("skipBtn").classList.toggle("on",
+    !r.ref_class && (r.confidence||"").toLowerCase()==="uncertain");
+  document.getElementById("notes").value = r.notes || "";
+
+  // tally
+  let done=0;
+  CLASSES.forEach(c=>{
+    const n = rows.filter(x=>String(x.ref_class)===String(c.id)).length;
+    document.getElementById("tn"+c.id).textContent = n;
+    document.getElementById("tg"+c.id).innerHTML = gate(n);
+    done += n;
+  });
+  const pct = rows.length ? Math.round(100*done/rows.length) : 0;
+  document.getElementById("pct").textContent = pct+"%";
+  document.getElementById("meterTxt").textContent = done+" of "+rows.length+" interpreted";
+  document.getElementById("barFill").style.width = pct+"%";
+}
+
+/* ── actions ─────────────────────────────────────────── */
+function setClass(c){
+  const r=rows[idx];
+  r.ref_class = (String(r.ref_class)===String(c)) ? "" : String(c);
+  if(r.ref_class && !r.confidence) r.confidence="high";
+  if(r.ref_class && r.confidence==="uncertain") r.confidence="high";
+  render(); save();
+}
+function setConf(v){ rows[idx].confidence=v; render(); save(); }
+function skip(){
+  const r=rows[idx];
+  r.ref_class=""; r.confidence="uncertain";
+  render(); save(); go(1);
+}
+function go(d){ idx=Math.min(rows.length-1,Math.max(0,idx+d)); render(); save(); }
+function nextUnlabelled(){
+  for(let i=1;i<=rows.length;i++){
+    const j=(idx+i)%rows.length;
+    if(!rows[j].ref_class && (rows[j].confidence||"")!=="uncertain"){ idx=j; render(); save(); return; }
+  }
+  alert("Every point has a label or is marked can't-tell. Export the sheet.");
+}
+function reveal(){ rows[idx].revealed="yes"; render(); save(); }
+
+document.getElementById("copyBtn").onclick=()=>{
+  const r=rows[idx];
+  navigator.clipboard.writeText(parseFloat(r.lat).toFixed(6)+", "+parseFloat(r.lon).toFixed(6));
+  const b=document.getElementById("copyBtn"); b.textContent="Copied";
+  setTimeout(()=>b.textContent="Copy",900);
+};
+document.getElementById("revealBtn").onclick=reveal;
+document.getElementById("skipBtn").onclick=skip;
+document.getElementById("prevBtn").onclick=()=>go(-1);
+document.getElementById("nextBtn").onclick=()=>go(1);
+document.getElementById("jumpBtn").onclick=nextUnlabelled;
+document.querySelectorAll(".cbtn[data-conf]").forEach(b=>b.onclick=()=>setConf(b.dataset.conf));
+document.getElementById("notes").addEventListener("input",e=>{ rows[idx].notes=e.target.value; save(); });
+
+document.getElementById("exportBtn").onclick=()=>{
+  const header = cols.slice();
+  const csv = toCSV(header, rows);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download = sheetName.replace(/\.csv$/i,"") + "_interpreted.csv";
+  a.click();
+};
+document.getElementById("clearBtn").onclick=async ()=>{
+  if(!confirm("Discard the saved copy of this sheet? Export first if you want to keep it.")) return;
+  try{ await window.storage.delete(storageKey); }catch(e){}
+  location.reload();
+};
+
+/* keyboard */
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA"){ if(e.key==="Escape") e.target.blur(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(k>="1"&&k<="5"){ setClass(parseInt(k)); e.preventDefault(); }
+  else if(k==="h"){ setConf("high"); e.preventDefault(); }
+  else if(k==="m"){ setConf("medium"); e.preventDefault(); }
+  else if(k==="l"){ setConf("low"); e.preventDefault(); }
+  else if(k==="0"||k==="u"){ skip(); e.preventDefault(); }
+  else if(k==="n"){ document.getElementById("notes").focus(); e.preventDefault(); }
+  else if(k==="c"){ document.getElementById("copyBtn").click(); e.preventDefault(); }
+  else if(k==="r"){ reveal(); e.preventDefault(); }
+  else if(e.key==="ArrowRight"){ go(1); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"){ go(-1); e.preventDefault(); }
+  else if(e.key==="Enter"){ nextUnlabelled(); e.preventDefault(); }
+});
+
+document.getElementById("file").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>loadCSV(rd.result, f.name);
+  rd.readAsText(f);
+});
+document.getElementById("pasteBtn").onclick=()=>{
+  const t=document.getElementById("paste").value.trim();
+  if(t) loadCSV(t, "pasted_sheet.csv");
+};
+
+findSaved();
+</script>

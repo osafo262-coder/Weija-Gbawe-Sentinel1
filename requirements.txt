@@ -1,0 +1,16 @@
+# Python packages used by the notebooks in code/notebooks/.
+# Versions are intentionally unpinned: these are the packages the notebooks
+# import, not a verified lockfile from the machine the analysis was run on.
+geopandas
+imbalanced-learn
+joblib
+matplotlib
+numpy
+pandas
+rasterio
+scikit-image
+scikit-learn
+scipy
+statsmodels
+tqdm
+xgboost

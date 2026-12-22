@@ -1,0 +1,17 @@
+,unmasked,masked
+event_2017_07_ha,40.3,21.0
+event_2020_10_ha,123.1,63.6
+event_2021_03_ha,143.3,79.4
+event_2022_10_ha,324.7,88.4
+event_2024_03_ha,90.0,26.8
+event_2025_05_ha,55.4,12.5
+zone_ha,179.4,59.6
+zone_pct_district,3.0,1.0
+zone_in_saltpan_ha,119.2,0.0
+new_builtup_ha,1016.9,1016.9
+new_builtup_in_zone_ha,2.1,1.9
+observed_pct,0.2,0.18
+convertible_ha,2463.4,2463.4
+convertible_in_zone_ha,45.8,22.4
+expected_pct,1.86,0.91
+observed_over_expected,0.109,0.2

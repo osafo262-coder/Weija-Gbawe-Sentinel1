@@ -1,0 +1,13 @@
+from,to,area_ha,obs_intensity_pct_yr,uniform_pct_yr,verdict
+Bare Soil,Built-up,535.6,6.3067,3.3121,TARGETED
+Vegetation,Built-up,451.5,3.3276,3.3121,TARGETED
+Bare Soil,Vegetation,149.6,1.7617,0.8682,TARGETED
+Built-up,Vegetation,148.4,0.9408,0.8682,TARGETED
+Water/Wetland,Bare Soil,120.7,0.7687,0.5158,TARGETED
+Bare Soil,Water/Wetland,89.8,1.0569,0.3067,TARGETED
+Vegetation,Bare Soil,87.0,0.6415,0.5158,TARGETED
+Water/Wetland,Vegetation,64.1,0.4079,0.8682,avoided
+Built-up,Bare Soil,48.7,0.3085,0.5158,avoided
+Water/Wetland,Built-up,24.7,0.1576,3.3121,avoided
+Vegetation,Water/Wetland,15.9,0.1169,0.3067,avoided
+Built-up,Water/Wetland,12.9,0.082,0.3067,avoided

@@ -1,0 +1,2 @@
+period,flood_freq_threshold,n_events,flood_zone_ha,new_builtup_ha,new_builtup_in_flood_ha,pct_new_at_risk,existing_builtup_in_flood_ha,total_builtup_in_flood_ha,source
+2016-2025,2,6,59.6,1011.8,1.9,0.2,0.1,1.9,event-based (NB04b) with salt-pan mask (NB04c)

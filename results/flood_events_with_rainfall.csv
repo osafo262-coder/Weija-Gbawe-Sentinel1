@@ -1,0 +1,7 @@
+label,event_date,pre_date,otsu_dB,flood_ha,pct_district,source,rain_1d_mm,rain_3d_mm,rain_7d_mm,rain_14d_mm,rain_30d_mm
+2017_07 spillage,2017-07-19,2017-06-25,-13.47,21.0,0.35,"IFRC EPoA MDRGH014 & ReliefWeb, 10 Jul 2017; Njomaba et al. 2021",0.0,0.0,0.0,0.0,93.2
+2020_10 spillage,2020-10-13,2020-09-25,-13.09,63.6,1.07,Citinewsroom 13 Oct 2020; Asare et al. 2024 Jàmbá,0.0,28.5,138.1,139.3,171.4
+2021_03 spillage,2021-03-30,2021-03-18,-14.47,79.4,1.33,GWCL; Angel Online/YEN 30 Mar 2021,0.0,2.6,9.7,47.3,67.0
+2022_10 spillage,2022-10-09,2022-09-03,-14.48,88.4,1.49,"FloodList; Xinhua; Ghanaian Times, Oct 2022",21.6,21.6,21.6,164.6,185.5
+2024_03 spillage,2024-03-08,2024-02-25,-13.47,26.8,0.45,GWCL letter dated 7 Mar 2024 (Graphic Online),0.0,4.1,10.5,19.3,40.3
+2025_05 spillage,2025-05-26,2025-05-08,-13.72,12.5,0.21,GWL press release 23 May 2025 (early/minimal spillage),0.0,9.1,35.3,86.0,174.5

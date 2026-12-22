@@ -1,0 +1,5 @@
+class,trend,tau,p_value,sen_ha_yr,sen_CI95,sen_x_period_ha,endpoint_ha,endpoint_pct
+Water/Wetland,No significant trend,-0.3889,0.1802,-11.46,"[-23.95, 5.32]",-91.6,-91.0,-5.2
+Built-up,Increasing,0.5556,0.0446,85.95,"[16.96, 192.21]",687.6,801.8,45.7
+Vegetation,No significant trend,-0.3889,0.1802,-25.35,"[-95.75, 50.18]",-202.8,-192.3,-12.8
+Bare Soil,Decreasing,-0.8889,0.0002,-33.94,"[-72.49, -14.31]",-271.5,-518.5,-55.0

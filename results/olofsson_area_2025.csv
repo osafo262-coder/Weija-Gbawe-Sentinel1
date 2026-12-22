@@ -1,0 +1,5 @@
+Class,Mapped_ha,Adjusted_ha,CI95_ha,Adj_lo_ha,Adj_hi_ha,Bias_ha
+Water/Wetland,1654.1,1471.0,248.2,1222.8,1719.3,-183.1
+Built-up,2554.8,2929.6,267.5,2662.1,3197.0,374.8
+Vegetation,1315.3,1317.5,250.8,1066.7,1568.3,2.2
+Bare Soil,425.1,231.2,142.5,88.7,373.8,-193.9
